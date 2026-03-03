@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oasis Healthcare — Heal · Love · Care</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,300;0,9..144,400;1,9..144,200;1,9..144,300;1,9..144,400&family=Suisse+Int%27l:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+/* ===== TOKENS ===== */
+:root{
+  --c-bg:      #f8f6f1;
+  --c-paper:   #f1ede4;
+  --c-cream:   #e8e2d5;
+  --c-border:  #ddd8cc;
+  --c-border2: #c8c2b4;
+  --c-ink:     #1a1916;
+  --c-ink2:    #3c3a34;
+  --c-ink3:    #6b6860;
+  --c-ink4:    #9b9890;
+  --c-green:   #1d5c4f;
+  --c-green2:  #2b7a6a;
+  --c-green3:  #3d9e87;
+  --c-green-lt:#e4f0ed;
+  --c-blue:    #1078d4;
+  --c-red:     #d93025;
+  --c-gold:    #c4a45a;
+  --f-serif:   'Fraunces', 'Georgia', serif;
+  --f-sans:    'DM Sans', system-ui, sans-serif;
+  --ease:      cubic-bezier(.16,1,.3,1);
+  --ease2:     cubic-bezier(.76,0,.24,1);
+  --ease3:     cubic-bezier(.22,1,.36,1);
+}
+
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:auto;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--f-sans);
+  background:var(--c-bg);
+  color:var(--c-ink);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  cursor:none;
+}
+img{max-width:100%;display:block}
+a{text-decoration:none}
+button{font-family:var(--f-sans)}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--c-paper)}
+::-webkit-scrollbar-thumb{background:var(--c-green);border-radius:10px}
+
+/* ===== PAGE SYSTEM ===== */
+.page{display:none}
+.page.active{display:block}
+
+/* ===== CURSOR ===== */
+#cur,#cur-follow{
+  position:fixed;border-radius:50%;pointer-events:none;z-index:9999;
+  top:0;left:0;transform:translate(-50%,-50%);
+}
+#cur{width:8px;height:8px;background:var(--c-green)}
+#cur-follow{
+  width:40px;height:40px;
+  border:1.5px solid rgba(29,92,79,.5);
+  transition:width .35s var(--ease),height .35s var(--ease),background .3s,opacity .3s;
+}
+.cursor-xl #cur-follow{width:80px;height:80px;background:rgba(29,92,79,.06);border-color:rgba(29,92,79,.3)}
+.cursor-xl #cur{width:6px;height:6px}
+
+/* ===== SCROLL PROGRESS ===== */
+#progress-bar{
+  position:fixed;top:0;left:0;height:2px;z-index:1001;width:0;
+  background:linear-gradient(90deg,var(--c-green),var(--c-green3),var(--c-gold));
+  transition:width .05s linear;
+}
+
+/* ===== PAGE TRANSITION WIPE ===== */
+#wipe{
+  position:fixed;inset:0;z-index:10000;
+  background:var(--c-green);
+  transform:scaleY(0);transform-origin:top;
+  pointer-events:none;
+}
+
+/* ===== NAVBAR ===== */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:64px;display:flex;align-items:center;padding:0 48px;
+  transition:background .5s,border .5s,backdrop-filter .5s;
+}
+#navbar.solid{
+  background:rgba(248,246,241,.95);
+  backdrop-filter:blur(24px) saturate(1.5);
+  border-bottom:1px solid var(--c-border);
+  box-shadow:0 1px 24px rgba(26,25,22,.05);
+}
+.nb-inner{width:100%;max-width:1500px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.nb-logo{display:flex;align-items:center;gap:11px;cursor:none}
+.nb-mark{
+  width:36px;height:36px;background:var(--c-green);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.nb-mark::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18),transparent)}
+.nb-brand{font-size:16px;font-weight:500;letter-spacing:-.02em;line-height:1.2}
+.nb-brand .bl{color:var(--c-blue)}.nb-brand .rd{color:var(--c-red)}
+.nb-sub{font-size:9px;color:var(--c-ink4);letter-spacing:.15em;text-transform:uppercase;margin-top:1px}
+.nb-links{display:flex;gap:32px;list-style:none}
+.nb-links a{
+  font-size:13px;color:var(--c-ink3);cursor:none;
+  position:relative;padding-bottom:3px;
+  transition:color .2s;
+}
+.nb-links a::after{
+  content:'';position:absolute;left:0;bottom:0;
+  width:0;height:1px;background:var(--c-green);
+  transition:width .35s var(--ease);
+}
+.nb-links a:hover{color:var(--c-ink)}.nb-links a:hover::after{width:100%}
+.nb-actions{display:flex;align-items:center;gap:10px}
+.nb-pill{
+  font-size:12.5px;color:var(--c-ink3);
+  border:1px solid var(--c-border2);padding:8px 18px;border-radius:100px;
+  cursor:none;transition:all .25s;
+}
+.nb-pill:hover{color:var(--c-ink);border-color:var(--c-ink3)}
+.nb-book{
+  font-size:13px;font-weight:500;color:#fff;
+  background:var(--c-green);padding:9px 22px;border-radius:100px;
+  cursor:none;border:none;position:relative;overflow:hidden;
+  transition:transform .25s var(--ease),box-shadow .25s;
+}
+.nb-book::before{content:'';position:absolute;inset:0;background:var(--c-green2);transform:translateY(100%);transition:transform .3s var(--ease)}
+.nb-book:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(29,92,79,.3)}
+.nb-book:hover::before{transform:translateY(0)}
+.nb-book span{position:relative;z-index:1}
+.ham-btn{display:none;background:none;border:none;cursor:none;color:var(--c-ink);font-size:22px;padding:4px}
+
+/* ===== MOBILE MENU ===== */
+#mobmenu{
+  display:none;position:fixed;inset:0;z-index:499;
+  background:var(--c-bg);padding:80px 40px 40px;
+  flex-direction:column;justify-content:center;
+}
+#mobmenu.show{display:flex}
+#mobmenu a{
+  font-family:var(--f-serif);font-size:clamp(32px,7vw,56px);font-weight:200;
+  color:var(--c-ink);padding:14px 0;border-bottom:1px solid var(--c-border);
+  cursor:none;opacity:0;transform:translateX(-30px);
+  transition:opacity .4s var(--ease),transform .4s var(--ease),color .2s;
+}
+#mobmenu.show a{opacity:1;transform:none}
+#mobmenu.show a:nth-child(1){transition-delay:.06s}
+#mobmenu.show a:nth-child(2){transition-delay:.12s}
+#mobmenu.show a:nth-child(3){transition-delay:.18s}
+#mobmenu.show a:nth-child(4){transition-delay:.24s}
+#mobmenu.show a:nth-child(5){transition-delay:.30s}
+#mobmenu.show a:last-child{border:none;color:var(--c-green);font-weight:300;transition-delay:.36s}
+#mobmenu a:hover{color:var(--c-green)}
+
+/* ===== LEFT SIDENAV ===== */
+#sidenav{
+  position:fixed;left:0;top:64px;bottom:0;z-index:100;
+  width:210px;padding:44px 0 40px 28px;
+  background:var(--c-bg);border-right:1px solid var(--c-border);
+  display:flex;flex-direction:column;gap:3px;overflow-y:auto;
+}
+.sn-label{font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--c-ink4);padding:0 0 12px 10px;margin-bottom:4px}
+.sn-a{
+  display:flex;align-items:center;gap:10px;
+  font-size:12.5px;color:var(--c-ink4);padding:8px 10px;border-radius:8px;
+  cursor:none;transition:all .25s;white-space:nowrap;position:relative;
+}
+.sn-dot{width:2px;height:0;border-radius:2px;background:var(--c-green);flex-shrink:0;transition:height .3s var(--ease),background .3s}
+.sn-ic{font-size:11px;width:14px;text-align:center;flex-shrink:0}
+.sn-a:hover{color:var(--c-ink);background:var(--c-paper)}
+.sn-a.on{color:var(--c-ink);font-weight:500;background:var(--c-green-lt)}
+.sn-a.on .sn-dot{height:14px}
+
+/* ===== FLOATING ACTIONS ===== */
+.fab-stack{position:fixed;right:28px;bottom:32px;z-index:400;display:flex;flex-direction:column;gap:12px}
+.fab{
+  width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:20px;cursor:none;
+  box-shadow:0 4px 24px rgba(0,0,0,.18);
+  transition:transform .3s var(--ease),box-shadow .3s;
+}
+.fab:hover{transform:translateY(-4px) scale(1.06);box-shadow:0 12px 36px rgba(0,0,0,.24)}
+.fab-wa{background:#25D366}.fab-ph{background:var(--c-green)}
+
+/* ===== MAIN ===== */
+#main{margin-left:210px;padding-top:64px}
+
+/* ===== SECTION BASE ===== */
+.sec{padding:120px 80px;border-bottom:1px solid var(--c-border);position:relative;overflow:hidden}
+.sec-paper{background:var(--c-paper)}
+.sec-cream{background:var(--c-cream)}
+
+/* ===== TYPOGRAPHY HELPERS ===== */
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--c-green);margin-bottom:24px;
+}
+.eyebrow::before{content:'';width:20px;height:1.5px;background:var(--c-green);flex-shrink:0}
+.sec-title{
+  font-family:var(--f-serif);font-weight:200;
+  font-size:clamp(42px,5.2vw,76px);line-height:1.04;letter-spacing:-.035em;
+  color:var(--c-ink);
+}
+.sec-title em{font-style:italic;color:var(--c-green)}
+.sec-body{font-size:17px;font-weight:300;color:var(--c-ink3);line-height:1.82;max-width:520px}
+
+/* ===== ANIMATION CLASSES ===== */
+.will-reveal{opacity:0;transform:translateY(52px);will-change:opacity,transform}
+.will-reveal-l{opacity:0;transform:translateX(-52px);will-change:opacity,transform}
+.will-reveal-r{opacity:0;transform:translateX(52px);will-change:opacity,transform}
+.will-scale{opacity:0;transform:scale(.93);will-change:opacity,transform}
+
+/* Line reveal */
+.line-mask{overflow:hidden;display:block}
+.line-inner{display:block;transform:translateY(108%)}
+
+/* ===== HERO ===== */
+#s-hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:80px 80px 80px;position:relative;overflow:hidden;
+  border-bottom:1px solid var(--c-border);
+}
+/* Texture grain */
+.hero-grain{
+  position:absolute;inset:-100%;width:300%;height:300%;
+  opacity:.028;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  animation:grain 9s steps(7) infinite;
+}
+@keyframes grain{
+  0%,100%{transform:translate(0,0)}10%{transform:translate(-3%,-4%)}
+  20%{transform:translate(4%,2%)}30%{transform:translate(-2%,5%)}
+  40%{transform:translate(5%,-3%)}50%{transform:translate(-4%,3%)}
+  60%{transform:translate(3%,4%)}70%{transform:translate(-3%,-2%)}
+  80%{transform:translate(4%,-4%)}90%{transform:translate(-2%,3%)}
+}
+/* Background dot grid */
+.hero-dotgrid{
+  position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(29,92,79,.12) 1px,transparent 1px);
+  background-size:28px 28px;
+  mask-image:radial-gradient(ellipse 75% 85% at 55% 50%,transparent 30%,black 80%);
+  pointer-events:none;
+}
+/* Floating large numbers (decorative) */
+.hero-bg-num{
+  position:absolute;right:-20px;top:50%;transform:translateY(-50%);
+  font-family:var(--f-serif);font-size:clamp(300px,35vw,520px);font-weight:200;
+  line-height:1;color:rgba(29,92,79,.04);pointer-events:none;white-space:nowrap;
+  letter-spacing:-.06em;user-select:none;
+}
+/* Orb */
+.hero-orb{
+  position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(29,92,79,.09),transparent 70%);
+  width:700px;height:700px;right:-200px;bottom:-200px;
+  animation:orbPulse 14s ease-in-out infinite;
+}
+@keyframes orbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+.hero-content{position:relative;z-index:1;width:100%}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--c-green);border:1px solid rgba(29,92,79,.22);background:rgba(29,92,79,.07);
+  padding:6px 16px;border-radius:100px;margin-bottom:44px;
+  opacity:0;transform:translateY(16px);
+}
+.pill-dot{width:6px;height:6px;border-radius:50%;background:var(--c-green);animation:pdot 2.8s ease-in-out infinite}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.55)}}
+
+/* Big hero title */
+.hero-title{
+  font-family:var(--f-serif);font-size:clamp(72px,9.5vw,148px);
+  font-weight:200;line-height:.94;letter-spacing:-.045em;
+  color:var(--c-ink);margin-bottom:40px;
+}
+.hero-title .ht-line{overflow:hidden;display:block}
+.hero-title .ht-word{display:inline-block;transform:translateY(110%)}
+.hero-title em{font-style:italic;color:var(--c-green)}
+
+.hero-sub{
+  font-size:18px;font-weight:300;color:var(--c-ink3);
+  line-height:1.82;max-width:540px;margin-bottom:56px;
+  opacity:0;transform:translateY(22px);
+}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:88px;opacity:0;transform:translateY(18px)}
+/* Magnetic */
+.btn-mag{
+  display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500;
+  padding:15px 34px;border-radius:100px;cursor:none;
+  position:relative;overflow:hidden;border:none;transition:transform .3s var(--ease),box-shadow .3s;
+}
+.btn-mag .btn-inner{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
+.btn-fill{position:absolute;inset:0;transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease);border-radius:inherit}
+.btn-mag:hover .btn-fill{transform:scaleX(1)}
+.btn-primary{color:#fff;background:var(--c-green)}
+.btn-primary .btn-fill{background:var(--c-green2)}
+.btn-primary:hover{box-shadow:0 10px 36px rgba(29,92,79,.32)}
+.btn-secondary{color:var(--c-ink);background:transparent;border:1.5px solid var(--c-border2)}
+.btn-secondary .btn-fill{background:var(--c-paper)}
+.btn-secondary:hover{border-color:var(--c-ink3)}
+.btn-icon{
+  width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;
+  display:flex;align-items:center;justify-content:center;font-size:10px;
+  transition:transform .3s var(--ease);
+}
+.btn-mag:hover .btn-icon{transform:translate(3px,-2px)}
+
+/* Stats */
+.hero-stats{
+  display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:0;
+  border-top:1px solid var(--c-border);padding-top:44px;
+  opacity:0;transform:translateY(18px);
+}
+.hstat{padding:0 48px 0 0;border-right:1px solid var(--c-border)}
+.hstat+.hstat{padding-left:48px}
+.hstat:last-child{border:none}
+.hstat-n{
+  font-family:var(--f-serif);font-size:clamp(44px,4.5vw,64px);
+  font-weight:200;line-height:1;letter-spacing:-.04em;
+  color:var(--c-ink);display:flex;align-items:baseline;gap:4px;
+}
+.hstat-n sup{font-size:.45em;color:var(--c-green);font-family:var(--f-sans);font-weight:500}
+.hstat-l{font-size:12.5px;color:var(--c-ink4);margin-top:8px;letter-spacing:.01em}
+
+/* ===== MARQUEE ===== */
+.mq-band{overflow:hidden;padding:15px 0;border-top:1px solid var(--c-border);border-bottom:1px solid var(--c-border)}
+.mq-band.dark{background:var(--c-green)}
+.mq-band.light{background:var(--c-cream)}
+.mq-track{display:flex;width:max-content;animation:mqroll 28s linear infinite}
+.mq-track.rev{animation-direction:reverse;animation-duration:22s}
+@keyframes mqroll{to{transform:translateX(-50%)}}
+.mq-item{
+  white-space:nowrap;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  padding:0 32px;display:inline-flex;align-items:center;gap:20px;
+}
+.mq-band.dark .mq-item{color:rgba(255,255,255,.75)}
+.mq-band.light .mq-item{color:var(--c-ink3)}
+.mq-dot{opacity:.4;font-size:18px;line-height:0}
+
+/* ===== SERVICES ===== */
+.svc-header{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:end;margin-bottom:80px}
+.svc-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--c-border);
+  border:1px solid var(--c-border);border-radius:24px;overflow:hidden;
+}
+.svc-card{
+  background:var(--c-bg);padding:44px 38px;cursor:none;
+  position:relative;overflow:hidden;
+  transition:background .4s;
+}
+/* Bottom accent line on hover */
+.svc-card::after{
+  content:'';position:absolute;left:0;bottom:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--c-green),var(--c-green3));
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .45s var(--ease);
+}
+.svc-card:hover::after{transform:scaleX(1)}
+/* Hover fill from bottom */
+.svc-fill{
+  position:absolute;inset:0;background:var(--c-green-lt);
+  transform:scaleY(0);transform-origin:bottom;
+  transition:transform .45s var(--ease);pointer-events:none;
+}
+.svc-card:hover .svc-fill{transform:scaleY(1)}
+.svc-card:hover .svc-ico{background:var(--c-green);color:#fff;transform:scale(1.05)}
+.svc-card:hover .svc-arrow{transform:translate(4px,-3px)}
+.svc-card:hover .svc-num{color:var(--c-green);opacity:.12}
+.svc-card-body{position:relative;z-index:1}
+.svc-num{
+  position:absolute;top:20px;right:28px;
+  font-family:var(--f-serif);font-size:80px;font-weight:200;
+  color:rgba(0,0,0,.05);line-height:1;pointer-events:none;
+  transition:color .4s,opacity .4s;
+}
+.svc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:36px}
+.svc-ico{
+  width:50px;height:50px;border-radius:14px;
+  background:var(--c-green-lt);color:var(--c-green);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  flex-shrink:0;transition:all .4s var(--ease);
+}
+.svc-time{
+  font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--c-ink4);border:1px solid var(--c-border2);padding:4px 11px;
+  border-radius:100px;background:var(--c-bg);
+}
+.svc-name{font-family:var(--f-serif);font-size:27px;font-weight:300;color:var(--c-ink);margin-bottom:12px;letter-spacing:-.015em;line-height:1.2}
+.svc-desc{font-size:14px;font-weight:300;color:var(--c-ink3);line-height:1.78;margin-bottom:30px}
+.svc-cta{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:13px;font-weight:500;color:var(--c-green);
+  background:none;border:none;cursor:none;padding:0;
+  transition:gap .3s var(--ease);
+}
+.svc-cta:hover{gap:14px}
+.svc-arrow{
+  width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;
+  display:flex;align-items:center;justify-content:center;font-size:10px;
+  transition:transform .3s var(--ease);
+}
+
+/* ===== HEALTH TIP ===== */
+.tip-wrap{max-width:960px;margin:0 auto}
+.tip-card{
+  background:var(--c-bg);border:1px solid var(--c-border);border-radius:32px;
+  padding:88px 80px;position:relative;overflow:hidden;
+  box-shadow:0 2px 0 var(--c-border),0 6px 0 rgba(0,0,0,.025),0 24px 64px rgba(0,0,0,.07);
+}
+.tip-card::before{
+  content:'\201C';font-family:var(--f-serif);font-size:480px;font-weight:200;
+  line-height:.6;color:rgba(29,92,79,.04);
+  position:absolute;top:-40px;left:-20px;pointer-events:none;
+}
+.tip-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--c-green),var(--c-green3),transparent);
+}
+.tip-ey{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--c-green);display:flex;align-items:center;gap:10px;margin-bottom:36px}
+.tip-ey::before{content:'';width:20px;height:1.5px;background:var(--c-green)}
+.tip-text{
+  font-family:var(--f-serif);font-size:clamp(26px,3.4vw,42px);
+  font-weight:200;font-style:italic;color:var(--c-ink);
+  line-height:1.52;margin-bottom:56px;
+  position:relative;z-index:1;transition:opacity .3s;
+}
+.tip-footer{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;
+  border-top:1px solid var(--c-border);padding-top:36px;
+}
+.tip-who{display:flex;align-items:center;gap:16px}
+.tip-who img{width:48px;height:48px;border-radius:50%;object-fit:cover;filter:grayscale(10%)}
+.tip-name{font-size:14px;font-weight:500;color:var(--c-ink)}
+.tip-role{font-size:12px;color:var(--c-ink4);margin-top:2px}
+.tip-btn{
+  display:inline-flex;align-items:center;gap:12px;font-size:13px;font-weight:500;
+  color:var(--c-green);background:var(--c-green-lt);border:none;
+  padding:12px 26px;border-radius:100px;cursor:none;
+  transition:all .3s var(--ease);
+}
+.tip-btn:hover{background:var(--c-green);color:#fff;gap:18px}
+
+/* ===== TESTIMONIALS ===== */
+.t-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.t-card{
+  background:var(--c-bg);border:1px solid var(--c-border);border-radius:20px;
+  padding:40px;position:relative;overflow:hidden;
+  transition:transform .4s var(--ease),box-shadow .4s,border-color .3s;
+}
+.t-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(140deg,rgba(29,92,79,.04),transparent 60%);
+  opacity:0;transition:opacity .4s;
+}
+.t-card:hover{transform:translateY(-8px);box-shadow:0 24px 64px rgba(0,0,0,.1);border-color:var(--c-green3)}
+.t-card:hover::before{opacity:1}
+.t-q{font-family:var(--f-serif);font-size:96px;line-height:.7;color:var(--c-border);display:block;margin-bottom:14px;transition:color .4s}
+.t-card:hover .t-q{color:rgba(29,92,79,.18)}
+.t-text{font-size:15px;font-weight:300;color:var(--c-ink3);line-height:1.82;margin-bottom:32px}
+.t-who{display:flex;align-items:center;gap:14px}
+.t-av{width:44px;height:44px;border-radius:50%;object-fit:cover;filter:grayscale(15%);transition:filter .3s}
+.t-card:hover .t-av{filter:none}
+.t-name{font-size:14px;font-weight:500;color:var(--c-ink)}
+.t-place{font-size:12px;color:var(--c-ink4);margin-top:2px}
+
+/* ===== ABOUT ===== */
+.about-layout{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center}
+.about-img-wrap{position:relative;border-radius:28px;overflow:hidden}
+.about-img{width:100%;height:580px;object-fit:cover;transform:scale(1.08);transition:transform 1.6s var(--ease3)}
+.about-img-wrap.revealed .about-img{transform:scale(1)}
+.about-img-overlay{position:absolute;inset:0;background:linear-gradient(to bottom right,rgba(29,92,79,.12),transparent 60%)}
+.about-badge{
+  position:absolute;bottom:32px;left:32px;right:32px;
+  background:rgba(248,246,241,.96);backdrop-filter:blur(20px);
+  border:1px solid var(--c-border);border-radius:18px;padding:22px 28px;
+}
+.about-badge p{font-family:var(--f-serif);font-size:19px;font-style:italic;font-weight:300;color:var(--c-ink);line-height:1.45}
+.about-features{display:flex;flex-direction:column}
+.af{
+  display:flex;align-items:flex-start;gap:22px;padding:28px 0;
+  border-bottom:1px solid var(--c-border);position:relative;
+  transition:padding-left .35s var(--ease);
+}
+.af::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2.5px;
+  background:var(--c-green);transform:scaleY(0);transform-origin:top;
+  transition:transform .5s var(--ease);
+}
+.af:hover{padding-left:16px}
+.af:hover::before{transform:scaleY(1)}
+.af:last-child{border:none}
+.af-ico{width:46px;height:46px;border-radius:13px;background:var(--c-green-lt);color:var(--c-green);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;margin-top:2px;transition:all .3s var(--ease)}
+.af:hover .af-ico{background:var(--c-green);color:#fff}
+.af-t{font-size:16px;font-weight:500;color:var(--c-ink);margin-bottom:6px}
+.af-b{font-size:14px;font-weight:300;color:var(--c-ink3);line-height:1.75}
+
+/* ===== LOCATION ===== */
+.loc-layout{display:grid;grid-template-columns:1fr 1.8fr;gap:80px;align-items:start}
+.loc-list{display:flex;flex-direction:column}
+.loc-it{display:flex;gap:20px;align-items:flex-start;padding:28px 0;border-bottom:1px solid var(--c-border)}
+.loc-it:last-child{border:none}
+.loc-ico{width:44px;height:44px;border-radius:12px;background:var(--c-green-lt);color:var(--c-green);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .3s}
+.loc-it:hover .loc-ico{background:var(--c-green);color:#fff}
+.loc-lbl{font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--c-ink4);margin-bottom:6px}
+.loc-txt{font-size:14px;font-weight:300;color:var(--c-ink3);line-height:1.75}
+.loc-accent{font-size:13px;color:var(--c-green);font-weight:500;margin-top:4px}
+.loc-btns{display:flex;flex-direction:column;gap:12px;margin-top:36px}
+.loc-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px;border-radius:14px;font-size:14px;font-weight:500;
+  cursor:none;border:none;transition:all .3s var(--ease);text-decoration:none;
+  position:relative;overflow:hidden;
+}
+.lb-map{background:var(--c-paper);color:var(--c-ink);border:1px solid var(--c-border2)}
+.lb-map:hover{background:var(--c-cream)}
+.lb-wa{background:#25D366;color:#fff}
+.lb-wa:hover{background:#1ea855;transform:translateY(-1px)}
+.map-box{border-radius:28px;overflow:hidden;border:1px solid var(--c-border);height:540px;box-shadow:0 8px 48px rgba(0,0,0,.1)}
+.map-box iframe{width:100%;height:100%;border:0;display:block}
+
+/* ===== BOOKING ===== */
+.form-wrap{max-width:740px;margin:0 auto}
+.form-card{
+  background:var(--c-bg);border:1px solid var(--c-border);border-radius:28px;padding:60px;
+  box-shadow:0 4px 0 var(--c-border),0 10px 0 rgba(0,0,0,.02),0 32px 80px rgba(0,0,0,.08);
+  position:relative;overflow:hidden;
+}
+.form-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--c-green),var(--c-green3),var(--c-gold))}
+.f-stack{display:flex;flex-direction:column;gap:22px}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.fg{display:flex;flex-direction:column;gap:8px}
+.fl{font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--c-ink4)}
+.fi,.fsel,.fta{
+  background:var(--c-paper);border:1.5px solid var(--c-border2);border-radius:12px;
+  padding:14px 18px;font-family:var(--f-sans);font-size:14px;color:var(--c-ink);
+  transition:border-color .2s,box-shadow .2s,background .2s;
+  -webkit-appearance:none;
+}
+.fi::placeholder,.fta::placeholder{color:rgba(155,152,144,.6)}
+.fi:focus,.fsel:focus,.fta:focus{
+  outline:none;border-color:var(--c-green);
+  box-shadow:0 0 0 4px rgba(29,92,79,.1);background:var(--c-bg);
+}
+.fsel{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239b9890' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-color:var(--c-paper)}
+.fta{resize:none;min-height:100px}
+.time-note{font-size:11px;color:var(--c-green);margin-top:5px;display:none;font-weight:500}
+.f-submit{
+  width:100%;padding:17px;font-family:var(--f-sans);font-size:15px;font-weight:500;
+  color:#fff;background:var(--c-green);border:none;border-radius:100px;cursor:none;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  position:relative;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s;
+}
+.f-submit::before{content:'';position:absolute;inset:0;background:var(--c-green2);transform:translateX(-100%);transition:transform .4s var(--ease)}
+.f-submit:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(29,92,79,.28)}
+.f-submit:hover::before{transform:translateX(0)}
+.f-submit span,.f-submit i{position:relative;z-index:1}
+.f-note{text-align:center;font-size:12px;color:var(--c-ink4);margin-top:14px}
+#fsucc{display:none;text-align:center;padding:52px 24px}
+.succ-icon{width:80px;height:80px;border-radius:50%;border:2px solid var(--c-green);display:flex;align-items:center;justify-content:center;color:var(--c-green);font-size:32px;margin:0 auto 24px;animation:pulse-ring 2.2s ease-in-out infinite}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 0 rgba(29,92,79,.3)}50%{box-shadow:0 0 0 14px rgba(29,92,79,0)}}
+.succ-h{font-family:var(--f-serif);font-size:34px;font-weight:300;margin-bottom:10px}
+.succ-p{font-size:15px;color:var(--c-ink3);margin-bottom:28px}
+.reset-btn{background:var(--c-paper);color:var(--c-ink3);border:1px solid var(--c-border2);padding:11px 28px;border-radius:100px;cursor:pointer;font-size:13px;transition:all .2s}
+.reset-btn:hover{color:var(--c-ink);border-color:var(--c-ink3)}
+
+/* ===== FOOTER ===== */
+footer{background:var(--c-ink);color:#fff;padding:88px 80px 52px}
+.ft-in{max-width:1500px;margin:0 auto}
+.ft-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:88px;margin-bottom:72px}
+.ft-logo{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.ft-mark{width:34px;height:34px;background:var(--c-green);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.ft-brand{font-size:17px;font-weight:500}
+.ft-brand .b{color:#69c3ff}.ft-brand .r{color:#ff8088}
+.ft-desc{font-size:14px;font-weight:300;color:rgba(255,255,255,.45);line-height:1.8;max-width:280px}
+.ft-col h4{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:20px}
+.ft-list{list-style:none;display:flex;flex-direction:column;gap:12px}
+.ft-list li{font-size:13px;font-weight:300;color:rgba(255,255,255,.45);line-height:1.65}
+.ft-list li i{color:var(--c-green3);margin-right:9px;width:14px}
+.ft-list .accent{color:rgba(61,158,135,.75)}
+.ft-bottom{border-top:1px solid rgba(255,255,255,.07);padding-top:32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.ft-copy{font-size:12px;color:rgba(255,255,255,.28)}
+
+/* ===== DETAIL PAGES ===== */
+.det-page{}
+.det-hero{min-height:62vh;display:flex;align-items:flex-end;position:relative;overflow:hidden;padding-top:64px}
+.det-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.28) saturate(.5);transform:scale(1.07);transition:transform 9s linear}
+.det-hero-bg.ready{transform:scale(1)}
+.det-hero-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,25,22,.65) 0%,rgba(26,25,22,.1) 55%,transparent 100%);pointer-events:none}
+.det-cnt{position:relative;z-index:1;padding:80px 80px 68px;width:100%}
+.det-back{
+  display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  color:rgba(255,255,255,.6);background:rgba(255,255,255,.08);
+  backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.15);
+  padding:9px 18px;border-radius:100px;cursor:none;margin-bottom:48px;
+  transition:all .25s;
+}
+.det-back:hover{color:#fff;background:rgba(255,255,255,.15)}
+.det-badge{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(61,158,135,.9);border:1px solid rgba(61,158,135,.3);padding:5px 14px;border-radius:100px;display:inline-block;margin-bottom:22px}
+.det-title{font-family:var(--f-serif);font-size:clamp(46px,6.5vw,88px);font-weight:200;line-height:1.0;letter-spacing:-.035em;color:#fff;margin-bottom:22px}
+.det-sub{font-size:18px;font-weight:300;color:rgba(255,255,255,.5);max-width:600px;line-height:1.78}
+.det-body{padding:88px 80px}
+.det-layout{display:grid;grid-template-columns:3fr 2fr;gap:80px;align-items:start}
+.det-side{position:sticky;top:88px;display:flex;flex-direction:column;gap:22px}
+.det-infocard{background:var(--c-paper);border:1px solid var(--c-border);border-radius:20px;padding:30px}
+.dic-h{font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--c-ink4);margin-bottom:18px}
+.dic-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--c-border)}
+.dic-row:last-child{border:none}
+.dic-k{font-size:13px;color:var(--c-ink3)}.dic-v{font-size:13px;font-weight:500;color:var(--c-ink)}
+.det-action{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px;background:var(--c-green);color:#fff;
+  font-size:14px;font-weight:500;border-radius:100px;border:none;cursor:none;
+  text-decoration:none;position:relative;overflow:hidden;
+  transition:transform .3s var(--ease),box-shadow .3s;
+}
+.det-action::before{content:'';position:absolute;inset:0;background:var(--c-green2);transform:translateX(-100%);transition:transform .4s var(--ease)}
+.det-action:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(29,92,79,.28)}
+.det-action:hover::before{transform:translateX(0)}
+.det-action span,.det-action i{position:relative;z-index:1}
+.det-alert{border-radius:14px;padding:22px}
+.da-amber{background:#fffbeb;border:1px solid #fde68a}
+.da-rose{background:#fff1f2;border:1px solid #fecdd3}
+.da-sky{background:#eff6ff;border:1px solid #bfdbfe}
+.da-title{font-size:13px;font-weight:500;color:var(--c-ink);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.da-body{font-size:13px;font-weight:300;color:var(--c-ink3);line-height:1.72}
+.det-sec{margin-bottom:52px}
+.det-sec h3{font-size:10px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--c-ink4);border-bottom:1px solid var(--c-border);padding-bottom:16px;margin-bottom:24px}
+.det-ul{list-style:none;display:flex;flex-direction:column;gap:14px}
+.det-ul li{display:flex;align-items:flex-start;gap:12px;font-size:15px;font-weight:300;color:var(--c-ink3);line-height:1.65}
+.det-ul li i{color:var(--c-green);font-size:12px;margin-top:4px;flex-shrink:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{font-size:12px;color:var(--c-ink3);border:1px solid var(--c-border2);border-radius:100px;padding:6px 14px;display:inline-flex;align-items:center;gap:6px;background:var(--c-paper)}
+.chip i{color:var(--c-green);font-size:11px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1140px){
+  #sidenav{display:none}
+  #main{margin-left:0}
+  .ham-btn{display:flex;align-items:center;justify-content:center}
+  .nb-links,.nb-actions{display:none}
+  .svc-grid{grid-template-columns:repeat(2,1fr)}
+  .ft-grid{grid-template-columns:1fr 1fr;gap:48px}
+  .about-layout,.loc-layout,.det-layout{grid-template-columns:1fr;gap:52px}
+  .det-side{position:static}
+  .hero-stats{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:720px){
+  .sec,#s-hero{padding:72px 24px}
+  .svc-grid,.t-grid{grid-template-columns:1fr}
+  .hero-stats{grid-template-columns:1fr;gap:0}
+  .hstat{border-right:none;padding:0 0 20px;border-bottom:1px solid var(--c-border)}
+  .hstat:last-child{border:none;padding:0}
+  .f-row{grid-template-columns:1fr}
+  .form-card{padding:32px 24px}
+  .tip-card{padding:48px 32px}
+  .det-cnt,.det-body{padding-left:24px;padding-right:24px}
+  footer{padding:64px 24px 40px}
+  .ft-grid{grid-template-columns:1fr;gap:36px}
+  .svc-header{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="cur-follow"></div>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar"></div>
+
+<!-- PAGE WIPE -->
+<div id="wipe"></div>
+
+<!-- FLOATING BUTTONS -->
+<div class="fab-stack">
+  <a href="https://wa.me/919863984852?text=Hi%20Oasis%20Healthcare" target="_blank" class="fab fab-wa" data-xl><i class="fab fa-whatsapp"></i></a>
+  <a href="tel:+919863984852" class="fab fab-ph" data-xl><i class="fas fa-phone-alt"></i></a>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nb-inner">
+    <div class="nb-logo" onclick="goHome()" data-xl>
+      <div class="nb-mark"><i class="fas fa-heart-pulse"></i></div>
+      <div>
+        <div class="nb-brand"><span class="bl">Oasis</span> <span class="rd">Healthcare</span></div>
+        <div class="nb-sub">Heal · Love · Care</div>
+      </div>
+    </div>
+    <ul class="nb-links">
+      <li><a onclick="goHome()">Home</a></li>
+      <li><a onclick="toSec('s-services')">Services</a></li>
+      <li><a onclick="toSec('s-about')">About</a></li>
+      <li><a onclick="toSec('s-location')">Location</a></li>
+    </ul>
+    <div class="nb-actions">
+      <a href="tel:+919863984852" class="nb-pill" data-xl><i class="fas fa-phone" style="font-size:11px;margin-right:5px"></i>+91 98639 84852</a>
+      <button class="nb-book" onclick="toSec('s-contact')" data-xl><span>Book Visit</span></button>
+    </div>
+    <button class="ham-btn" id="hamBtn" onclick="toggleMob()"><i class="fas fa-bars" id="hamIco"></i></button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div id="mobmenu">
+  <a onclick="closeMob();goHome()">Home</a>
+  <a onclick="closeMob();toSec('s-services')">Services</a>
+  <a onclick="closeMob();toSec('s-about')">About</a>
+  <a onclick="closeMob();toSec('s-location')">Location</a>
+  <a onclick="closeMob();toSec('s-testimonials')">Testimonials</a>
+  <a onclick="closeMob();toSec('s-contact')">Book Appointment ↗</a>
+</div>
+
+<!-- ════════════════════════════════
+     HOME PAGE
+════════════════════════════════ -->
+<div id="home" class="page active">
+
+  <!-- SIDENAV -->
+  <nav id="sidenav">
+    <div class="sn-label">Navigate</div>
+    <a class="sn-a on" data-s="s-hero" onclick="toSec('s-hero')"><span class="sn-dot"></span><i class="fas fa-home sn-ic"></i>Home</a>
+    <a class="sn-a" data-s="s-services" onclick="toSec('s-services')"><span class="sn-dot"></span><i class="fas fa-stethoscope sn-ic"></i>Services</a>
+    <a class="sn-a" data-s="s-tip" onclick="toSec('s-tip')"><span class="sn-dot"></span><i class="fas fa-lightbulb sn-ic"></i>Health Tips</a>
+    <a class="sn-a" data-s="s-testimonials" onclick="toSec('s-testimonials')"><span class="sn-dot"></span><i class="fas fa-quote-left sn-ic"></i>Testimonials</a>
+    <a class="sn-a" data-s="s-about" onclick="toSec('s-about')"><span class="sn-dot"></span><i class="fas fa-hospital sn-ic"></i>About</a>
+    <a class="sn-a" data-s="s-location" onclick="toSec('s-location')"><span class="sn-dot"></span><i class="fas fa-map-marker-alt sn-ic"></i>Location</a>
+    <a class="sn-a" data-s="s-contact" onclick="toSec('s-contact')"><span class="sn-dot"></span><i class="fas fa-calendar-check sn-ic"></i>Book Visit</a>
+  </nav>
+
+  <div id="main">
+
+    <!-- ── HERO ─────────────────────────── -->
+    <section id="s-hero" class="sec" style="padding-top:72px;min-height:100vh;display:flex;align-items:center">
+      <div class="hero-grain"></div>
+      <div class="hero-dotgrid"></div>
+      <div class="hero-bg-num">15+</div>
+      <div class="hero-orb"></div>
+
+      <div class="hero-content">
+        <div class="hero-pill" id="heroPill">
+          <span class="pill-dot"></span>
+          Open Today · 7:30 AM – 10:00 PM
+        </div>
+
+        <h1 class="hero-title" id="heroTitle">
+          <span class="ht-line"><span class="ht-word">Healthcare</span></span>
+          <span class="ht-line"><span class="ht-word">that feels</span></span>
+          <span class="ht-line"><span class="ht-word">like <em>home</em></span></span>
+        </h1>
+
+        <p class="hero-sub" id="heroSub">In the heart of Kwakta, we're not just treating patients — we're caring for neighbors, friends, and family. Personal attention, modern facilities, genuine compassion.</p>
+
+        <div class="hero-btns" id="heroBtns">
+          <a onclick="toSec('s-contact')" class="btn-mag btn-primary" data-xl>
+            <span class="btn-fill"></span>
+            <span class="btn-inner">Schedule a Visit <span class="btn-icon"><i class="fas fa-arrow-right"></i></span></span>
+          </a>
+          <a href="tel:+919863984852" class="btn-mag btn-secondary" data-xl>
+            <span class="btn-fill"></span>
+            <span class="btn-inner"><i class="fas fa-phone" style="font-size:12px"></i>Call Now</span>
+          </a>
+        </div>
+
+        <div class="hero-stats" id="heroStats">
+          <div class="hstat">
+            <div class="hstat-n"><span class="cnt" data-t="10">0</span><sup>+ yrs</sup></div>
+            <div class="hstat-l">Years of service</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-n"><span class="cnt" data-t="100">0</span><sup>k+ pts</sup></div>
+            <div class="hstat-l">Patients treated</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-n"><span class="cnt" data-t="99">0</span><sup>%</sup></div>
+            <div class="hstat-l">Happy patients</div>
+          </div>
+          <div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARQUEE 1 -->
+    <div class="mq-band dark">
+      <div class="mq-track">
+        <span class="mq-item">Ultrasound <span class="mq-dot">·</span></span>
+        <span class="mq-item">Blood Tests <span class="mq-dot">·</span></span>
+        <span class="mq-item">Gynaecology <span class="mq-dot">·</span></span>
+        <span class="mq-item">General Medicine <span class="mq-dot">·</span></span>
+        <span class="mq-item">Oxygen Rental <span class="mq-dot">·</span></span>
+        <span class="mq-item">Pharmacy <span class="mq-dot">·</span></span>
+        <span class="mq-item">Ultrasound <span class="mq-dot">·</span></span>
+        <span class="mq-item">Blood Tests <span class="mq-dot">·</span></span>
+        <span class="mq-item">Gynaecology <span class="mq-dot">·</span></span>
+        <span class="mq-item">General Medicine <span class="mq-dot">·</span></span>
+        <span class="mq-item">Oxygen Rental <span class="mq-dot">·</span></span>
+        <span class="mq-item">Pharmacy <span class="mq-dot">·</span></span>
+      </div>
+    </div>
+
+    <!-- ── SERVICES ──────────────────────── -->
+    <section id="s-services" class="sec">
+      <div class="svc-header">
+        <div>
+          <span class="eyebrow will-reveal">What We Offer</span>
+          <h2 class="sec-title" style="font-size:clamp(48px,5.5vw,82px)">
+            <span class="line-mask"><span class="line-inner">Medical</span></span>
+            <span class="line-mask"><span class="line-inner"><em>Services</em></span></span>
+          </h2>
+        </div>
+        <p class="sec-body will-reveal-r">Comprehensive diagnostic and consultation services with personal attention to every patient in Kwakta Bazar.</p>
+      </div>
+
+      <div class="svc-grid">
+        <div class="svc-card will-reveal" onclick="goPage('p-ultra')" data-xl>
+          <div class="svc-fill"></div>
+          <div class="svc-num">01</div>
+          <div class="svc-card-body">
+            <div class="svc-top"><div class="svc-ico"><i class="fas fa-wave-square"></i></div><span class="svc-time">7 AM – 11 AM</span></div>
+            <div class="svc-name">Ultrasound</div>
+            <div class="svc-desc">High-resolution 4D imaging for pregnancy monitoring, abdominal scans, and diagnostic imaging with same-day reports.</div>
+            <button class="svc-cta">Learn more <span class="svc-arrow"><i class="fas fa-arrow-right"></i></span></button>
+          </div>
+        </div>
+        <div class="svc-card will-reveal" style="transition-delay:.1s" onclick="goPage('p-blood')" data-xl>
+          <div class="svc-fill"></div>
+          <div class="svc-num">02</div>
+          <div class="svc-card-body">
+            <div class="svc-top"><div class="svc-ico"><i class="fas fa-vial"></i></div><span class="svc-time">7 AM – 11 AM</span></div>
+            <div class="svc-name">Blood Tests</div>
+            <div class="svc-desc">Complete blood count, lipid profiles, thyroid tests, and specialized diagnostics with accurate same-day results.</div>
+            <button class="svc-cta">Learn more <span class="svc-arrow"><i class="fas fa-arrow-right"></i></span></button>
+          </div>
+        </div>
+        <div class="svc-card will-reveal" style="transition-delay:.2s" onclick="goPage('p-gynae')" data-xl>
+          <div class="svc-fill"></div>
+          <div class="svc-num">03</div>
+          <div class="svc-card-body">
+            <div class="svc-top"><div class="svc-ico"><i class="fas fa-venus"></i></div><span class="svc-time">7:30 AM – 10 PM</span></div>
+            <div class="svc-name">Gynaecology</div>
+            <div class="svc-desc">Women's health services including prenatal care, routine check-ups, and specialized treatments in a private setting.</div>
+            <button class="svc-cta">Learn more <span class="svc-arrow"><i class="fas fa-arrow-right"></i></span></button>
+          </div>
+        </div>
+        <div class="svc-card will-reveal" style="transition-delay:.05s" onclick="goPage('p-gen')" data-xl>
+          <div class="svc-fill"></div>
+          <div class="svc-num">04</div>
+          <div class="svc-card-body">
+            <div class="svc-top"><div class="svc-ico"><i class="fas fa-stethoscope"></i></div><span class="svc-time">7:30 AM – 10 PM</span></div>
+            <div class="svc-name">General Medicine</div>
+            <div class="svc-desc">OPD consultations for chronic diseases, general ailments, preventive health check-ups, and vaccinations.</div>
+            <button class="svc-cta">Learn more <span class="svc-arrow"><i class="fas fa-arrow-right"></i></span></button>
+          </div>
+        </div>
+        <div class="svc-card will-reveal" style="transition-delay:.15s" onclick="goPage('p-oxy')" data-xl>
+          <div class="svc-fill"></div>
+          <div class="svc-num">05</div>
+          <div class="svc-card-body">
+            <div class="svc-top"><div class="svc-ico"><i class="fas fa-lungs"></i></div><span class="svc-time">On Request</span></div>
+            <div class="svc-name">Oxygen Rental</div>
+            <div class="svc-desc">Medical-grade oxygen cylinders and concentrators for home care with delivery and setup assistance.</div>
+            <button class="svc-cta">Learn more <span class="svc-arrow"><i class="fas fa-arrow-right"></i></span></button>
+          </div>
+        </div>
+        <div class="svc-card will-reveal" style="transition-delay:.25s" onclick="goPage('p-pharm')" data-xl>
+          <div class="svc-fill"></div>
+          <div class="svc-num">06</div>
+          <div class="svc-card-body">
+            <div class="svc-top"><div class="svc-ico"><i class="fas fa-pills"></i></div><span class="svc-time">7:30 AM – 10 PM</span></div>
+            <div class="svc-name">Pharmacy</div>
+            <div class="svc-desc">Full-service pharmacy with genuine medications, prescription refills, and healthcare products.</div>
+            <button class="svc-cta">Learn more <span class="svc-arrow"><i class="fas fa-arrow-right"></i></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARQUEE 2 -->
+    <div class="mq-band light">
+      <div class="mq-track rev">
+        <span class="mq-item">Heal <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+        <span class="mq-item">Love <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+        <span class="mq-item">Care <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+        <span class="mq-item">Kwakta Bazar · Imphal <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+        <span class="mq-item">Est. 2009 <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+        <span class="mq-item">Manipur, India <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+        <span class="mq-item">Heal <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+        <span class="mq-item">Love <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+        <span class="mq-item">Care <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+        <span class="mq-item">Kwakta Bazar · Imphal <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+        <span class="mq-item">Est. 2009 <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+        <span class="mq-item">Manipur, India <span class="mq-dot" style="color:var(--c-green)">✦</span></span>
+      </div>
+    </div>
+
+    <!-- ── HEALTH TIP ─────────────────────── -->
+    <section id="s-tip" class="sec sec-paper">
+      <div style="text-align:center;max-width:680px;margin:0 auto 72px">
+        <span class="eyebrow will-reveal" style="justify-content:center">Daily Insight</span>
+        <h2 class="sec-title will-reveal">Expert health advice</h2>
+      </div>
+      <div class="tip-wrap will-scale">
+        <div class="tip-card">
+          <span class="tip-ey">Today's Tip</span>
+          <p class="tip-text" id="tipTxt">"Stay hydrated throughout the day. Drinking adequate water supports all bodily functions, improves energy levels, and helps maintain healthy skin."</p>
+          <div class="tip-footer">
+            <div class="tip-who">
+              <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=120&auto=format&fit=crop&q=80" id="tipImg" alt="">
+              <div><div class="tip-name" id="tipName">Dr. Sarah Johnson</div><div class="tip-role" id="tipRole">Chief Medical Officer</div></div>
+            </div>
+            <button class="tip-btn" onclick="nextTip()" data-xl>Next tip <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TESTIMONIALS ─────────────────── -->
+    <section id="s-testimonials" class="sec">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-bottom:72px;flex-wrap:wrap">
+        <div>
+          <span class="eyebrow will-reveal">Patient Stories</span>
+          <h2 class="sec-title">
+            <span class="line-mask"><span class="line-inner">What our patients</span></span>
+            <span class="line-mask"><span class="line-inner"><em>say about us</em></span></span>
+          </h2>
+        </div>
+        <div class="will-reveal" style="display:flex;gap:6px;align-items:center;padding-bottom:12px">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--c-green);opacity:.3"></div>
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--c-green);opacity:.6"></div>
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--c-green)"></div>
+        </div>
+      </div>
+      <div class="t-grid">
+        <div class="t-card will-reveal"><span class="t-q">"</span><p class="t-text">The staff at Oasis Healthcare is incredibly professional and caring. The ultrasound facilities are state-of-the-art and the doctors took time to explain everything in detail.</p><div class="t-who"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop" class="t-av" alt=""><div><div class="t-name">Anjali Devi</div><div class="t-place">Moirang</div></div></div></div>
+        <div class="t-card will-reveal" style="transition-delay:.12s"><span class="t-q">"</span><p class="t-text">Best gynecology services in Kwakta. The doctor made me feel comfortable and the care during my pregnancy was exceptional. Highly recommended!</p><div class="t-who"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop" class="t-av" alt=""><div><div class="t-name">Cristina</div><div class="t-place">Kwakta</div></div></div></div>
+        <div class="t-card will-reveal" style="transition-delay:.24s"><span class="t-q">"</span><p class="t-text">Quick blood test results and very affordable pricing. The pharmacy has all required medicines and the staff is very helpful. A reliable healthcare partner.</p><div class="t-who"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop" class="t-av" alt=""><div><div class="t-name">Rajesh Singh</div><div class="t-place">Bishnupur</div></div></div></div>
+      </div>
+    </section>
+
+    <!-- ── ABOUT ──────────────────────────── -->
+    <section id="s-about" class="sec sec-paper">
+      <div class="about-layout">
+        <div class="about-img-wrap will-reveal-l" id="aboutWrap">
+          <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1200&auto=format&fit=crop&q=80" class="about-img" id="aboutImg" alt="Our Clinic">
+          <div class="about-img-overlay"></div>
+          <div class="about-badge"><p>"Caring for the community since 2009"</p></div>
+        </div>
+        <div>
+          <span class="eyebrow will-reveal">About Us</span>
+          <h2 class="sec-title will-reveal">
+            <span class="line-mask"><span class="line-inner">Why families</span></span>
+            <span class="line-mask"><span class="line-inner"><em>trust us</em></span></span>
+          </h2>
+          <p class="sec-body will-reveal" style="margin:24px 0 44px">Located in the heart of Kwakta Bazar, we've been serving the Imphal community for over 15 years. We believe healthcare should be accessible, personal, and warm.</p>
+          <div class="about-features">
+            <div class="af will-reveal" style="transition-delay:.1s"><div class="af-ico"><i class="fas fa-hand-holding-heart"></i></div><div><div class="af-t">Personal Attention</div><div class="af-b">We take time to listen. No rushed appointments, no impersonal service.</div></div></div>
+            <div class="af will-reveal" style="transition-delay:.2s"><div class="af-ico"><i class="fas fa-file-medical"></i></div><div><div class="af-t">Accurate & Fast Reports</div><div class="af-b">Precision diagnostics with detailed, easy-to-understand reports reviewed by specialists.</div></div></div>
+            <div class="af will-reveal" style="transition-delay:.3s"><div class="af-ico"><i class="fas fa-wallet"></i></div><div><div class="af-t">Fair Pricing</div><div class="af-b">Quality healthcare shouldn't break the bank. Transparent pricing, no hidden costs.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── LOCATION ───────────────────────── -->
+    <section id="s-location" class="sec">
+      <div style="margin-bottom:72px">
+        <span class="eyebrow will-reveal">Visit Us</span>
+        <h2 class="sec-title">
+          <span class="line-mask"><span class="line-inner">Find our clinic</span></span>
+        </h2>
+        <p class="sec-body will-reveal" style="margin-top:20px">Easy to locate in Kwakta Bazar with convenient parking available.</p>
+      </div>
+      <div class="loc-layout">
+        <div class="will-reveal-l">
+          <div class="loc-list">
+            <div class="loc-it"><div class="loc-ico"><i class="fas fa-map-marker-alt"></i></div><div><div class="loc-lbl">Address</div><div class="loc-txt">Kwakta Bazar, Ward No. 8<br>Near Anita Standard High School<br>Imphal, Manipur 795133</div></div></div>
+            <div class="loc-it"><div class="loc-ico"><i class="fas fa-clock"></i></div><div><div class="loc-lbl">Hours</div><div class="loc-txt">Mon – Sun: 7:30 AM – 10:00 PM</div><div class="loc-accent">Ultrasound & Blood Tests: 7:00 AM – 11:00 AM only</div></div></div>
+            <div class="loc-it"><div class="loc-ico"><i class="fas fa-phone-alt"></i></div><div><div class="loc-lbl">Contact</div><div class="loc-txt">+91 98639 84852<br>oasishealthcare.in@gmail.com</div></div></div>
+          </div>
+          <div class="loc-btns">
+            <a href="https://www.google.com/maps/dir/?api=1&destination=24.4519578,93.7327145" target="_blank" class="loc-btn lb-map" data-xl><i class="fas fa-directions"></i> Open in Google Maps</a>
+            <a href="https://wa.me/919863984852" target="_blank" class="loc-btn lb-wa" data-xl><i class="fab fa-whatsapp"></i> Share via WhatsApp</a>
+          </div>
+        </div>
+        <div class="map-box will-reveal-r">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3631.9662046767307!2d93.7327145!3d24.451957799999995!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x374eb547d58b793b%3A0x878e0010bbd3179c!2sOASIS%20MEDICARE!5e0!3m2!1sen!2sin!4v1769959764480!5m2!1sen!2sin" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── BOOKING ────────────────────────── -->
+    <section id="s-contact" class="sec sec-cream">
+      <div style="text-align:center;margin-bottom:64px">
+        <span class="eyebrow will-reveal" style="justify-content:center">Book Now</span>
+        <h2 class="sec-title will-reveal">Schedule your visit</h2>
+        <p class="sec-body will-reveal" style="margin:16px auto 0;text-align:center">Fill in the form and we'll confirm your slot within 2 hours.</p>
+      </div>
+      <div class="form-wrap will-scale">
+        <div class="form-card">
+          <form id="bForm" action="https://formspree.io/f/xojlenpr" method="POST">
+            <div class="f-stack">
+              <div class="f-row">
+                <div class="fg"><label class="fl">Full Name *</label><input type="text" name="name" required class="fi" placeholder="Your full name"></div>
+                <div class="fg"><label class="fl">Phone *</label><input type="tel" name="phone" required pattern="[0-9]{10}" class="fi" placeholder="9876543210"></div>
+              </div>
+              <div class="fg"><label class="fl">Email</label><input type="email" name="email" class="fi" placeholder="you@example.com"></div>
+              <div class="fg">
+                <label class="fl">Service *</label>
+                <select name="service" id="svcSel" required class="fsel" onchange="updateSlots()">
+                  <option value="">Choose a service…</option>
+                  <option value="Ultrasound">Ultrasound (7 AM – 11 AM)</option>
+                  <option value="Blood Tests">Blood Tests (7 AM – 11 AM)</option>
+                  <option value="Gynaecology">Gynaecology Consultation</option>
+                  <option value="General Medicine">General Medicine OPD</option>
+                  <option value="Oxygen Rental">Oxygen Rental</option>
+                </select>
+              </div>
+              <div class="f-row">
+                <div class="fg"><label class="fl">Date *</label><input type="date" name="date" id="dIn" required class="fi"></div>
+                <div class="fg">
+                  <label class="fl">Time *</label>
+                  <select name="time" id="tSel" required class="fsel">
+                    <option value="">Select time…</option>
+                    <option>7:00 AM</option><option>7:30 AM</option><option>8:00 AM</option><option>8:30 AM</option><option>9:00 AM</option><option>9:30 AM</option><option>10:00 AM</option><option>10:30 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option><option>8:00 PM</option>
+                  </select>
+                  <span class="time-note" id="tNote">⚡ Only 7 AM – 11 AM for this service</span>
+                </div>
+              </div>
+              <div class="fg"><label class="fl">Notes</label><textarea name="message" class="fta" placeholder="Any specific symptoms or requirements…"></textarea></div>
+              <button type="submit" id="subBtn" class="f-submit" data-xl><span>Confirm Booking</span><i class="fas fa-paper-plane"></i></button>
+              <p class="f-note">You'll receive a confirmation call within 2 hours.</p>
+            </div>
+          </form>
+          <div id="fsucc"><div class="succ-icon"><i class="fas fa-check"></i></div><h3 class="succ-h">Request Received!</h3><p class="succ-p">We'll call you shortly to confirm your appointment.</p><button class="reset-btn" onclick="resetF()">Book Another</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="ft-in">
+        <div class="ft-grid">
+          <div>
+            <div class="ft-logo"><div class="ft-mark"><i class="fas fa-heart-pulse"></i></div><span class="ft-brand"><span class="b">Oasis</span> <span class="r">Healthcare</span></span></div>
+            <p class="ft-desc">Trusted medical care in Kwakta Bazar since 2009.<br>Heal · Love · Care</p>
+          </div>
+          <div class="ft-col"><h4>Timings</h4><ul class="ft-list"><li>Mon – Sun: 7:30 AM – 10:00 PM</li><li><span class="accent">Ultrasound & Blood Tests: 7:00 AM – 11:00 AM</span></li><li>Pharmacy: 7:30 AM – 10:00 PM</li></ul></div>
+          <div class="ft-col"><h4>Contact</h4><ul class="ft-list"><li><i class="fas fa-phone-alt"></i>+91 98639 84852</li><li><i class="fas fa-envelope"></i>oasishealthcare.in@gmail.com</li><li><i class="fas fa-map-marker-alt"></i>Kwakta Bazar, Ward No. 8, Near Anita Standard High School, Imphal 795133</li></ul></div>
+        </div>
+        <div class="ft-bottom"><span class="ft-copy">© 2024 Oasis Healthcare. All rights reserved.</span><span class="ft-copy">Heal · Love · Care</span></div>
+      </div>
+    </footer>
+
+  </div><!-- /main -->
+</div><!-- /home -->
+
+
+<!-- ════════════════════════════════
+     SERVICE DETAIL PAGES
+════════════════════════════════ -->
+<div id="p-ultra" class="page">
+  <div class="det-hero"><img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=1600&auto=format&fit=crop" class="det-hero-bg" alt=""><div class="det-hero-grad"></div><div class="det-cnt"><button class="det-back" onclick="backSvc()"><i class="fas fa-arrow-left"></i> Back to Services</button><span class="det-badge">7:00 AM – 11:00 AM</span><h1 class="det-title">Ultrasound Services</h1><p class="det-sub">High-resolution 4D imaging for pregnancy monitoring, abdominal scans, and diagnostic imaging.</p></div></div>
+  <div class="det-body"><div class="det-layout">
+    <div><div class="det-sec"><h3>Available Scans</h3><ul class="det-ul"><li><i class="fas fa-check"></i>Pregnancy / Obstetric Scans (4D)</li><li><i class="fas fa-check"></i>Abdominal Ultrasound</li><li><i class="fas fa-check"></i>Pelvic Ultrasound</li><li><i class="fas fa-check"></i>Thyroid Scan</li><li><i class="fas fa-check"></i>Doppler Studies</li><li><i class="fas fa-check"></i>Follicular Monitoring</li></ul></div><div class="det-sec"><h3>Preparation Guidelines</h3><ul class="det-ul"><li><i class="fas fa-info-circle"></i>4–6 hours fasting for abdominal scans</li><li><i class="fas fa-info-circle"></i>Full bladder required for pelvic scans</li><li><i class="fas fa-info-circle"></i>Wear comfortable, loose clothing</li><li><i class="fas fa-info-circle"></i>Bring previous reports if available</li></ul></div><div class="chips"><span class="chip"><i class="fas fa-clock"></i>15–30 min</span><span class="chip"><i class="fas fa-file-medical"></i>Same-day reports</span><span class="chip"><i class="fas fa-user-md"></i>Expert radiologist</span><span class="chip"><i class="fas fa-shield-alt"></i>Radiation-free</span></div></div>
+    <div class="det-side"><div class="det-infocard"><div class="dic-h">Quick Info</div><div class="dic-row"><span class="dic-k">Hours</span><span class="dic-v">7:00–11:00 AM</span></div><div class="dic-row"><span class="dic-k">Duration</span><span class="dic-v">15–30 min</span></div><div class="dic-row"><span class="dic-k">Reports</span><span class="dic-v">Same day</span></div><div class="dic-row"><span class="dic-k">Days</span><span class="dic-v">Mon – Sun</span></div></div><button class="det-action" onclick="bookSvc('Ultrasound')"><span><i class="fas fa-calendar-check"></i> Book Appointment</span></button><div class="det-alert da-amber"><div class="da-title"><i class="fas fa-exclamation-circle" style="color:#d97706"></i>Fasting Required</div><div class="da-body">For abdominal scans, come on empty stomach (8–12 hrs). Water allowed.</div></div></div>
+  </div></div>
+</div>
+
+<div id="p-blood" class="page">
+  <div class="det-hero"><img src="https://images.unsplash.com/photo-1579154204601-01588f351e67?w=1600&auto=format&fit=crop" class="det-hero-bg" alt=""><div class="det-hero-grad"></div><div class="det-cnt"><button class="det-back" onclick="backSvc()"><i class="fas fa-arrow-left"></i> Back to Services</button><span class="det-badge">7:00 AM – 11:00 AM</span><h1 class="det-title">Blood Testing Lab</h1><p class="det-sub">State-of-the-art pathology with comprehensive tests and accurate same-day results.</p></div></div>
+  <div class="det-body"><div class="det-layout">
+    <div><div class="det-sec"><h3>Common Tests</h3><ul class="det-ul"><li><i class="fas fa-vial"></i>Complete Blood Count (CBC)</li><li><i class="fas fa-vial"></i>Blood Sugar (Fasting/PP/HbA1c)</li><li><i class="fas fa-vial"></i>Lipid Profile (Cholesterol)</li><li><i class="fas fa-vial"></i>Liver Function Test (LFT)</li><li><i class="fas fa-vial"></i>Kidney Function Test (KFT)</li><li><i class="fas fa-vial"></i>Thyroid Profile (T3/T4/TSH)</li></ul></div><div class="det-sec"><h3>Specialized Panels</h3><ul class="det-ul"><li><i class="fas fa-flask"></i>Diabetes Monitoring Panel</li><li><i class="fas fa-flask"></i>Cardiac Risk Assessment</li><li><i class="fas fa-flask"></i>Pregnancy Health Package</li><li><i class="fas fa-flask"></i>Vitamin Deficiency Tests</li></ul></div><div class="chips"><span class="chip"><i class="fas fa-check-circle"></i>Same-day results</span><span class="chip"><i class="fas fa-home"></i>Home collection</span><span class="chip"><i class="fas fa-certificate"></i>NABL standards</span></div></div>
+    <div class="det-side"><div class="det-infocard"><div class="dic-h">Quick Info</div><div class="dic-row"><span class="dic-k">Hours</span><span class="dic-v">7:00–11:00 AM</span></div><div class="dic-row"><span class="dic-k">Results</span><span class="dic-v">Same day</span></div><div class="dic-row"><span class="dic-k">Days</span><span class="dic-v">Mon – Sun</span></div></div><button class="det-action" onclick="bookSvc('Blood Tests')"><span><i class="fas fa-calendar-check"></i> Book Test</span></button><div class="det-alert da-rose"><div class="da-title"><i class="fas fa-clock" style="color:#e11d48"></i>Timing Important</div><div class="da-body">Visit 7–11 AM on empty stomach for fasting tests. Water allowed.</div></div></div>
+  </div></div>
+</div>
+
+<div id="p-gynae" class="page">
+  <div class="det-hero"><img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=1600&auto=format&fit=crop" class="det-hero-bg" alt=""><div class="det-hero-grad"></div><div class="det-cnt"><button class="det-back" onclick="backSvc()"><i class="fas fa-arrow-left"></i> Back to Services</button><span class="det-badge">7:30 AM – 10:00 PM</span><h1 class="det-title">Gynaecology &<br>Women's Health</h1><p class="det-sub">Compassionate care in a private setting — from routine check-ups to complete prenatal care.</p></div></div>
+  <div class="det-body"><div class="det-layout">
+    <div><div class="det-sec"><h3>Services Offered</h3><ul class="det-ul"><li><i class="fas fa-check"></i>Routine Gynecological Exams</li><li><i class="fas fa-check"></i>Prenatal & Antenatal Care</li><li><i class="fas fa-check"></i>Pap Smear & Cervical Screening</li><li><i class="fas fa-check"></i>PCOS & Hormonal Disorder Treatment</li><li><i class="fas fa-check"></i>Menstrual Disorder Management</li><li><i class="fas fa-check"></i>Menopause Counseling</li></ul></div><div class="det-sec"><h3>Pregnancy Care</h3><ul class="det-ul"><li><i class="fas fa-heart"></i>First Trimester Screening</li><li><i class="fas fa-heart"></i>Monthly Check-ups</li><li><i class="fas fa-heart"></i>Nutrition & Diet Guidance</li><li><i class="fas fa-heart"></i>High-Risk Pregnancy Care</li><li><i class="fas fa-heart"></i>Postnatal Care & Lactation</li></ul></div><div class="chips"><span class="chip"><i class="fas fa-lock"></i>Private rooms</span><span class="chip"><i class="fas fa-venus"></i>Female doctor</span></div></div>
+    <div class="det-side"><div class="det-infocard"><div class="dic-h">Quick Info</div><div class="dic-row"><span class="dic-k">Hours</span><span class="dic-v">7:30 AM – 10 PM</span></div><div class="dic-row"><span class="dic-k">Doctor</span><span class="dic-v">Female gynecologist</span></div><div class="dic-row"><span class="dic-k">Days</span><span class="dic-v">Mon – Sun</span></div></div><button class="det-action" onclick="bookSvc('Gynaecology')"><span><i class="fas fa-calendar-check"></i> Book Consultation</span></button></div>
+  </div></div>
+</div>
+
+<div id="p-gen" class="page">
+  <div class="det-hero"><img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=1600&auto=format&fit=crop" class="det-hero-bg" alt=""><div class="det-hero-grad"></div><div class="det-cnt"><button class="det-back" onclick="backSvc()"><i class="fas fa-arrow-left"></i> Back to Services</button><span class="det-badge">7:30 AM – 10:00 PM</span><h1 class="det-title">General Medicine OPD</h1><p class="det-sub">Comprehensive outpatient care — from common colds to chronic disease management.</p></div></div>
+  <div class="det-body"><div class="det-layout">
+    <div><div class="det-sec"><h3>Chronic Disease Management</h3><ul class="det-ul"><li><i class="fas fa-check"></i>Diabetes monitoring & management</li><li><i class="fas fa-check"></i>Hypertension control</li><li><i class="fas fa-check"></i>Thyroid disorder treatment</li><li><i class="fas fa-check"></i>Asthma & respiratory care</li></ul><div class="chips"><span class="chip">Monthly BP monitoring</span><span class="chip">Blood sugar tracking</span></div></div><div class="det-sec"><h3>Acute Illness & Vaccinations</h3><ul class="det-ul"><li><i class="fas fa-thermometer-half"></i>Fever, infections, cold & flu</li><li><i class="fas fa-syringe"></i>Childhood & adult vaccinations</li><li><i class="fas fa-syringe"></i>Hepatitis B, Typhoid, Flu shots</li><li><i class="fas fa-file-medical-alt"></i>Executive health checkup packages</li></ul></div></div>
+    <div class="det-side"><div class="det-infocard"><div class="dic-h">Quick Info</div><div class="dic-row"><span class="dic-k">Hours</span><span class="dic-v">7:30 AM – 10 PM</span></div><div class="dic-row"><span class="dic-k">Walk-ins</span><span class="dic-v">Welcome</span></div><div class="dic-row"><span class="dic-k">Days</span><span class="dic-v">Mon – Sun</span></div></div><button class="det-action" onclick="bookSvc('General Medicine')"><span><i class="fas fa-calendar-check"></i> Book OPD</span></button></div>
+  </div></div>
+</div>
+
+<div id="p-oxy" class="page">
+  <div class="det-hero"><img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?w=1600&auto=format&fit=crop" class="det-hero-bg" alt=""><div class="det-hero-grad"></div><div class="det-cnt"><button class="det-back" onclick="backSvc()"><i class="fas fa-arrow-left"></i> Back to Services</button><span class="det-badge">On Request</span><h1 class="det-title">Oxygen Rental Services</h1><p class="det-sub">Medical-grade oxygen equipment for home care with delivery, setup, and 24/7 support.</p></div></div>
+  <div class="det-body"><div class="det-layout">
+    <div><div class="det-sec"><h3>Oxygen Cylinders</h3><ul class="det-ul"><li><i class="fas fa-check"></i>B-type (10L) — Portable</li><li><i class="fas fa-check"></i>D-type (46L) — Long duration</li><li><i class="fas fa-check"></i>Includes regulator and flowmeter</li><li><i class="fas fa-check"></i>Refills available on call</li></ul></div><div class="det-sec"><h3>Oxygen Concentrators</h3><ul class="det-ul"><li><i class="fas fa-check"></i>5 LPM and 10 LPM capacity</li><li><i class="fas fa-check"></i>Continuous flow technology</li><li><i class="fas fa-check"></i>No refilling — ideal for long-term</li></ul></div><div class="chips"><span class="chip"><i class="fas fa-truck"></i>Free delivery Imphal</span><span class="chip"><i class="fas fa-headset"></i>24/7 helpline</span></div></div>
+    <div class="det-side"><div class="det-infocard"><div class="dic-h">Requirements</div><div class="dic-row"><span class="dic-k">Prescription</span><span class="dic-v">Mandatory</span></div><div class="dic-row"><span class="dic-k">Deposit</span><span class="dic-v">Refundable</span></div><div class="dic-row"><span class="dic-k">ID Proof</span><span class="dic-v">Required</span></div></div><a href="tel:+919863984852" class="det-action" style="text-decoration:none"><span><i class="fas fa-phone"></i> Call for Availability</span></a><div class="det-alert da-amber"><div class="da-title"><i class="fas fa-exclamation-circle" style="color:#d97706"></i>Note</div><div class="da-body">Doctor's prescription mandatory. Safety demo provided before handover.</div></div></div>
+  </div></div>
+</div>
+
+<div id="p-pharm" class="page">
+  <div class="det-hero"><img src="https://images.unsplash.com/photo-1585435557343-3b092031a831?w=1600&auto=format&fit=crop" class="det-hero-bg" alt=""><div class="det-hero-grad"></div><div class="det-cnt"><button class="det-back" onclick="backSvc()"><i class="fas fa-arrow-left"></i> Back to Services</button><span class="det-badge">7:30 AM – 10:00 PM</span><h1 class="det-title">In-House Pharmacy</h1><p class="det-sub">100% genuine medications and medical supplies with home delivery within 5 km.</p></div></div>
+  <div class="det-body"><div class="det-layout">
+    <div><div class="det-sec"><h3>Available Categories</h3><ul class="det-ul"><li><i class="fas fa-capsules"></i>Antibiotics & Antivirals</li><li><i class="fas fa-capsules"></i>Diabetes & Hypertension Medicines</li><li><i class="fas fa-capsules"></i>Pain Management & NSAIDs</li><li><i class="fas fa-capsules"></i>Vitamins & Supplements</li><li><i class="fas fa-capsules"></i>Baby Care & Nutrition</li></ul></div><div class="det-sec"><h3>Value-Added Services</h3><ul class="det-ul"><li><i class="fas fa-motorcycle"></i><strong>Home Delivery</strong> — Free above ₹500 within 5 km</li><li><i class="fas fa-user-nurse"></i><strong>Medication Counseling</strong> — Dosage explained</li><li><i class="fas fa-percent"></i><strong>Senior Discount</strong> — 10% off for senior citizens</li></ul></div></div>
+    <div class="det-side"><div class="det-infocard"><div class="dic-h">Quick Info</div><div class="dic-row"><span class="dic-k">Hours</span><span class="dic-v">7:30 AM – 10 PM</span></div><div class="dic-row"><span class="dic-k">Walk-ins</span><span class="dic-v">Welcome</span></div><div class="dic-row"><span class="dic-k">Delivery</span><span class="dic-v">Within 5 km</span></div></div><div class="det-alert da-sky"><div class="da-title"><i class="fas fa-info-circle" style="color:#2563eb"></i>Prescription Note</div><div class="da-body">Prescription required for scheduled drugs as per government regulations.</div></div></div>
+  </div></div>
+</div>
+
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ─── CURSOR ─── */
+const cur = document.getElementById('cur');
+const curF = document.getElementById('cur-follow');
+let mx=0,my=0,fx=0,fy=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  gsap.to(cur, {left:mx, top:my, duration:.08, ease:'none'});
+});
+(function anim(){
+  fx += (mx-fx) * .1; fy += (my-fy) * .1;
+  curF.style.left = fx + 'px';
+  curF.style.top = fy + 'px';
+  requestAnimationFrame(anim);
+})();
+document.querySelectorAll('[data-xl]').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-xl'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-xl'));
+});
+
+/* ─── NAVBAR ─── */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('solid', scrollY > 30);
+  // progress bar
+  const h = document.documentElement.scrollHeight - innerHeight;
+  document.getElementById('progress-bar').style.width = (scrollY/h*100) + '%';
+  // sidenav highlight
+  ['s-hero','s-services','s-tip','s-testimonials','s-about','s-location','s-contact'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const a = document.querySelector(`.sn-a[data-s="${id}"]`);
+    if (!a) return;
+    const top = el.getBoundingClientRect().top;
+    a.classList.toggle('on', top < 140 && top > -el.offsetHeight*0.6);
+  });
+});
+
+/* ─── MOBILE MENU ─── */
+let mobOpen = false;
+function toggleMob() {
+  mobOpen = !mobOpen;
+  document.getElementById('mobmenu').classList.toggle('show', mobOpen);
+  document.getElementById('hamIco').className = mobOpen ? 'fas fa-times' : 'fas fa-bars';
+}
+function closeMob() {
+  mobOpen = false;
+  document.getElementById('mobmenu').classList.remove('show');
+  document.getElementById('hamIco').className = 'fas fa-bars';
+}
+document.addEventListener('click', e => { if (!e.target.closest('#navbar') && !e.target.closest('#mobmenu')) closeMob(); });
+
+/* ─── PAGE ROUTING ─── */
+function goPage(id) {
+  const wipe = document.getElementById('wipe');
+  gsap.timeline()
+    .to(wipe, {scaleY:1, transformOrigin:'top', duration:.5, ease:'power4.inOut'})
+    .call(() => {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id)?.classList.add('active');
+      window.scrollTo(0,0);
+      closeMob();
+      setTimeout(() => {
+        document.querySelector(`#${id} .det-hero-bg`)?.classList.add('ready');
+      }, 100);
+    })
+    .to(wipe, {scaleY:0, transformOrigin:'bottom', duration:.5, ease:'power4.inOut'}, '+=.05');
+}
+function goHome() {
+  if (!document.getElementById('home').classList.contains('active')) {
+    const wipe = document.getElementById('wipe');
+    gsap.timeline()
+      .to(wipe, {scaleY:1, transformOrigin:'top', duration:.5, ease:'power4.inOut'})
+      .call(() => {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('home').classList.add('active');
+        window.scrollTo(0,0);
+        closeMob();
+        setTimeout(initScrollAnimations, 200);
+      })
+      .to(wipe, {scaleY:0, transformOrigin:'bottom', duration:.5, ease:'power4.inOut'}, '+=.05');
+  }
+}
+function toSec(id) {
+  if (!document.getElementById('home').classList.contains('active')) {
+    goHome();
+    setTimeout(() => scrollSec(id), 800);
+  } else scrollSec(id);
+}
+function scrollSec(id) {
+  const el = document.getElementById(id);
+  if (el) gsap.to(window, {scrollTo: {y: el, offsetY: 76}, duration: 1, ease:'power3.inOut'});
+}
+function backSvc() {
+  goHome();
+  setTimeout(() => scrollSec('s-services'), 800);
+}
+function bookSvc(name) {
+  goHome();
+  setTimeout(() => {
+    const sel = document.getElementById('svcSel');
+    for(let o of sel.options) if(o.value===name){sel.value=name;updateSlots();break}
+    scrollSec('s-contact');
+  }, 800);
+}
+
+/* ─── HERO ANIMATION ─── */
+function animateHero() {
+  const tl = gsap.timeline({defaults:{ease:'power4.out'}});
+  tl.to('#heroPill', {opacity:1, y:0, duration:.8, delay:.1})
+    .to('.ht-word', {y:'0%', duration:1.2, stagger:.14, ease:'power4.out'}, '-=.4')
+    .to('#heroSub', {opacity:1, y:0, duration:1, ease:'power3.out'}, '-=.7')
+    .to('#heroBtns', {opacity:1, y:0, duration:.8, ease:'power3.out'}, '-=.5')
+    .to('#heroStats', {opacity:1, y:0, duration:.8, ease:'power3.out'}, '-=.4');
+
+  // count up
+  setTimeout(() => {
+    document.querySelectorAll('.cnt').forEach(el => {
+      const tgt = +el.dataset.t;
+      gsap.to({val:0}, {
+        val:tgt, duration:1.8, ease:'power2.out',
+        onUpdate() { el.textContent = Math.round(this.targets()[0].val); }
+      });
+    });
+  }, 900);
+}
+
+/* ─── SCROLL ANIMATIONS ─── */
+function initScrollAnimations() {
+  ScrollTrigger.getAll().forEach(t => t.kill());
+  ScrollTrigger.refresh();
+
+  // LINE MASK reveals (title lines slide up)
+  document.querySelectorAll('#home .line-mask').forEach((el, i) => {
+    ScrollTrigger.create({
+      trigger: el, start:'top 88%', once:true,
+      onEnter() {
+        gsap.to(el.querySelector('.line-inner'), {
+          y:'0%', duration:1.1, ease:'power4.out',
+          delay: i * 0.08
+        });
+      }
+    });
+  });
+
+  // WILL-REVEAL (fade up)
+  document.querySelectorAll('#home .will-reveal').forEach(el => {
+    ScrollTrigger.create({
+      trigger:el, start:'top 88%', once:true,
+      onEnter() {
+        const delay = parseFloat(el.style.transitionDelay||'0') || 0;
+        gsap.to(el, {opacity:1, y:0, duration:.9, ease:'power4.out', delay});
+      }
+    });
+  });
+
+  // WILL-REVEAL-L (fade left)
+  document.querySelectorAll('#home .will-reveal-l').forEach(el => {
+    ScrollTrigger.create({
+      trigger:el, start:'top 82%', once:true,
+      onEnter() { gsap.to(el, {opacity:1, x:0, duration:1, ease:'power4.out'}); }
+    });
+  });
+
+  // WILL-REVEAL-R (fade right)
+  document.querySelectorAll('#home .will-reveal-r').forEach(el => {
+    ScrollTrigger.create({
+      trigger:el, start:'top 88%', once:true,
+      onEnter() { gsap.to(el, {opacity:1, x:0, duration:.9, ease:'power4.out'}); }
+    });
+  });
+
+  // WILL-SCALE
+  document.querySelectorAll('#home .will-scale').forEach(el => {
+    ScrollTrigger.create({
+      trigger:el, start:'top 88%', once:true,
+      onEnter() { gsap.to(el, {opacity:1, scale:1, duration:1, ease:'power4.out'}); }
+    });
+  });
+
+  // About image parallax + scale-in
+  const aboutWrap = document.getElementById('aboutWrap');
+  const aboutImg = document.getElementById('aboutImg');
+  if(aboutWrap && aboutImg) {
+    ScrollTrigger.create({
+      trigger:aboutWrap, start:'top 78%', once:true,
+      onEnter() {
+        gsap.to(aboutImg, {scale:1, duration:1.6, ease:'power3.out'});
+        gsap.to(aboutWrap, {opacity:1, x:0, duration:1, ease:'power4.out'});
+      }
+    });
+    // Parallax
+    gsap.to(aboutImg, {
+      yPercent:-10, ease:'none',
+      scrollTrigger:{trigger:'#s-about', start:'top bottom', end:'bottom top', scrub:1.2}
+    });
+  }
+
+  // Service cards: staggered GSAP pop-in
+  const cards = document.querySelectorAll('#s-services .svc-card');
+  cards.forEach((card, i) => {
+    gsap.set(card, {opacity:0, y:60, scale:.96});
+    ScrollTrigger.create({
+      trigger:card, start:'top 90%', once:true,
+      onEnter() {
+        gsap.to(card, {
+          opacity:1, y:0, scale:1, duration:.85, ease:'power4.out',
+          delay: (i%3) * 0.1
+        });
+      }
+    });
+  });
+
+  // Testimonial cards
+  document.querySelectorAll('.t-card').forEach((card, i) => {
+    ScrollTrigger.create({
+      trigger:card, start:'top 88%', once:true,
+      onEnter() {
+        gsap.to(card, {opacity:1, y:0, duration:.8, ease:'power3.out',
+          delay: i*0.13});
+      }
+    });
+  });
+
+  // Eyebrow counter for stats section (already on hero load)
+  // Big section number scrub (Shopify feel: section numbers parallax)
+  const bgNum = document.querySelector('.hero-bg-num');
+  if(bgNum) {
+    gsap.to(bgNum, {
+      y:-120, ease:'none',
+      scrollTrigger:{trigger:'#s-hero', start:'top top', end:'bottom top', scrub:1}
+    });
+  }
+
+  // Tip card
+  ScrollTrigger.create({
+    trigger:'.tip-wrap', start:'top 85%', once:true,
+    onEnter() {
+      gsap.to('.will-scale', {opacity:1, scale:1, duration:1.1, ease:'power4.out'});
+    }
+  });
+}
+
+/* ─── HEALTH TIPS ─── */
+const TIPS = [
+  {txt:'"Stay hydrated throughout the day. Drinking adequate water supports all bodily functions, improves energy levels, and helps maintain healthy skin."', nm:'Dr. Sarah Johnson', rl:'Chief Medical Officer', img:'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=120&auto=format&fit=crop&q=80'},
+  {txt:'"Prioritize balanced nutrition with plenty of fruits, vegetables, and lean proteins. A colorful plate often means a nutrient-rich meal."', nm:'Dr. Michael Chen', rl:'Nutrition Specialist', img:'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=120&auto=format&fit=crop'},
+  {txt:'"Ensure 7–8 hours of quality sleep nightly. Proper rest is essential for immune function, mental clarity, and overall wellbeing."', nm:'Dr. Priya Sharma', rl:'Sleep Medicine Expert', img:'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=120&auto=format&fit=crop'},
+  {txt:'"Practice good hand hygiene regularly. Washing hands properly remains one of the most effective ways to prevent illness transmission."', nm:'Dr. Robert Kim', rl:'Infectious Disease Specialist', img:'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=120&auto=format&fit=crop'},
+];
+let tIdx = 0;
+function nextTip() {
+  const el = document.getElementById('tipTxt');
+  gsap.timeline()
+    .to(el, {opacity:0, y:-14, duration:.28, ease:'power2.in'})
+    .call(() => {
+      tIdx = (tIdx+1) % TIPS.length;
+      const t = TIPS[tIdx];
+      el.textContent = t.txt;
+      document.getElementById('tipName').textContent = t.nm;
+      document.getElementById('tipRole').textContent = t.rl;
+      document.getElementById('tipImg').src = t.img;
+    })
+    .to(el, {opacity:1, y:0, duration:.45, ease:'power3.out'});
+}
+setInterval(nextTip, 9000);
+
+/* ─── FORM ─── */
+const dIn = document.getElementById('dIn');
+if(dIn) dIn.min = new Date().toISOString().split('T')[0];
+function updateSlots() {
+  const svc = document.getElementById('svcSel').value;
+  const note = document.getElementById('tNote');
+  const ts = document.getElementById('tSel');
+  const early = ['Ultrasound','Blood Tests'];
+  const pm = ['12:00 PM','4:00 PM','5:00 PM','6:00 PM','7:00 PM','8:00 PM'];
+  note.style.display = early.includes(svc) ? 'block' : 'none';
+  for(let o of ts.options) o.disabled = early.includes(svc) && pm.includes(o.value);
+  if(ts.options[ts.selectedIndex]?.disabled) ts.value = '';
+}
+document.getElementById('bForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('subBtn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>&nbsp; Sending…';
+  btn.disabled = true;
+  try {
+    const res = await fetch(e.target.action, {method:'POST', body:new FormData(e.target), headers:{'Accept':'application/json'}});
+    if(res.ok) {
+      gsap.to('#bForm', {opacity:0, y:-20, duration:.4, onComplete:() => {
+        document.getElementById('bForm').style.display='none';
+        document.getElementById('fsucc').style.display='block';
+        gsap.fromTo('#fsucc', {opacity:0,y:20},{opacity:1,y:0,duration:.5});
+      }});
+    } else throw 0;
+  } catch {
+    alert('Something went wrong. Please call +91 98639 84852');
+    btn.innerHTML = '<span>Confirm Booking</span><i class="fas fa-paper-plane"></i>';
+    btn.disabled = false;
+  }
+});
+function resetF() {
+  document.getElementById('bForm').reset();
+  document.getElementById('bForm').style.display='block';
+  document.getElementById('fsucc').style.display='none';
+  gsap.set('#bForm', {opacity:1,y:0});
+  document.getElementById('subBtn').innerHTML='<span>Confirm Booking</span><i class="fas fa-paper-plane"></i>';
+  document.getElementById('subBtn').disabled=false;
+}
+
+/* ─── MARQUEE: slow/speed on scroll ─── */
+let lastY = 0;
+window.addEventListener('scroll', () => {
+  const v = Math.abs(scrollY - lastY);
+  lastY = scrollY;
+  const spd = Math.max(0, v * 0.06);
+  document.querySelectorAll('.mq-track').forEach(t => {
+    const base = t.classList.contains('rev') ? 22 : 28;
+    t.style.animationDuration = Math.max(8, base / (1 + spd)) + 's';
+  });
+}, {passive:true});
+
+/* ─── MAGNETIC BUTTONS ─── */
+document.querySelectorAll('.btn-mag').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const r = btn.getBoundingClientRect();
+    const cx = r.left + r.width/2, cy = r.top + r.height/2;
+    const dx = (e.clientX - cx) * 0.28, dy = (e.clientY - cy) * 0.28;
+    gsap.to(btn, {x:dx, y:dy, duration:.4, ease:'power3.out'});
+  });
+  btn.addEventListener('mouseleave', () => {
+    gsap.to(btn, {x:0, y:0, duration:.5, ease:'elastic.out(1,.5)'});
+  });
+});
+
+/* ─── INIT ─── */
+window.addEventListener('DOMContentLoaded', () => {
+  // Need scrollTo plugin for smooth scroll
+  gsap.registerPlugin(ScrollTrigger);
+  animateHero();
+  setTimeout(initScrollAnimations, 150);
+});
+</script>
+</body>
+</html>
